@@ -3,9 +3,6 @@
 Petit outil en Python pour chiffrer, déchiffrer et casser quelques chiffrements classiques.
 Tout est codé à la main, sans bibliothèque de cryptographie.
 
-> ⚠️ Projet d'apprentissage. Ces chiffrements sont tous cassables : ils ne servent
-> pas à protéger de vraies données. En vrai, on n'invente pas son propre algorithme
-> (« pas de crypto maison ») : on utilise des standards publics, testés par des experts.
 
 ## Ce que fait l'outil
 
