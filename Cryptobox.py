@@ -1,12 +1,14 @@
 """CryptoBox - brique 1 : menu principal.
 
-Regroupe César, substitution et transposition dans un seul outil.
+Regroupe César, substitution, transposition et Vigenère dans un seul outil.
 Lancement : python3 main.py
 """
 
 import Cesar
 import Substitution
 import Transposition
+import Vigenère
+import Casseur_vigenère
 
 
 def lire_message():
@@ -85,12 +87,48 @@ def menu_transposition():
         print("Erreur :", erreur)
 
 
+def menu_vigenere():
+    print("\n--- Vigenère ---")
+    print("1. Chiffrer")
+    print("2. Déchiffrer")
+    choix = input("Votre choix : ").strip()
+    if choix not in ("1", "2"):
+        print("Choix invalide.")
+        return
+
+    message = input("Message : ").strip().upper()
+    cle = input("Clé (lettres A-Z) : ").strip().upper()
+    try:
+        if choix == "1":
+            print("Résultat :", Vigenère.chiffrer(message, cle))
+        else:
+            print("Résultat :", Vigenère.dechiffrer(message, cle))
+    except ValueError as erreur:
+        print("Erreur :", erreur)
+
+
+def menu_casseur_vigenere():
+    print("\n--- Casseur de Vigenère ---")
+    print("Collez le texte chiffré sur UNE ligne (français, assez long).")
+    texte = input("Texte chiffré : ")
+    longueur = lire_entier("Longueur L de la clé : ")
+    try:
+        cle, clair = Casseur_vigenère.casser_et_dechiffrer(texte, longueur)
+    except ValueError as erreur:
+        print("Erreur :", erreur)
+        return
+    print("Clé trouvée :", cle)
+    print("Texte déchiffré (début) :", clair[:200])
+
+
 def main():
     while True:
         print("\n=== CryptoBox ===")
         print("1. César")
         print("2. Substitution")
         print("3. Transposition")
+        print("4. Vigenère")
+        print("5. Casseur de Vigenère")
         print("0. Quitter")
         choix = input("Votre choix : ").strip()
 
@@ -100,6 +138,10 @@ def main():
             menu_substitution()
         elif choix == "3":
             menu_transposition()
+        elif choix == "4":
+            menu_vigenere()
+        elif choix == "5":
+            menu_casseur_vigenere()
         elif choix == "0":
             print("Au revoir !")
             break
