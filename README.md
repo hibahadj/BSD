@@ -415,11 +415,11 @@ Les trois questions se résolvent **avec l'outil lui-même**.
 
 | Question | Étapes dans l'outil | Résultat |
 |---|---|---|
-| **Flag RSA** : clé privée `n = 25591`, `d = 10109`, message `1024 7776 21425 3823 3125 13002 15454 13002` | menu **6** → **3** (déchiffrer), saisir les 8 nombres, `n`, `d` | `EGSYFXZX` |
-| **Flag casse RSA** : clé publique `n = 4031`, `e = 11`, message `60 679 2748 2748 3612 622 2048 3584` | menu **6** → **4** (casser), saisir `n`, `e`, les 8 nombres | `p = 29`, `q = 139`, `φ = 3864`, `d = 2459` → `KRJJYFCM` |
-| **Bonus** : empreinte `465fbc53…c2c0c6` | menu **7** → **4**, coller l'empreinte | `GFTF` |
+| **Flag RSA** : clé privée `n = 25591`, `d = 10109`, message `1024 7776 21425 3823 3125 13002 15454 13002` | menu **6** → **3** (déchiffrer), saisir les 8 nombres, `n`, `d` |  |
+| **Flag casse RSA** : clé publique `n = 4031`, `e = 11`, message `60 679 2748 2748 3612 622 2048 3584` | menu **6** → **4** (casser), saisir `n`, `e`, les 8 nombres | `p = 29`, `q = 139`, `φ = 3864`, `d = 2459` → |
+| **Bonus** : empreinte `465fbc53…c2c0c6` | menu **7** → **4**, coller l'empreinte |  |
 
-Vérification du bonus : `empreinte_texte("GFTF")` redonne bien `465fbc5364c3b7cdd48e6531046e93397652205dc537e095dc9d7708bfe2c0c6`.
+Vérification du bonus : `empreinte_texte("mot de passe")` redonne bien `465fbc5364c3b7cdd48e6531046e93397652205dc537e095dc9d7708bfe2c0c6`.
 
 Vérification de la casse RSA : 29 × 139 = 4031 ✔, et `e × d mod φ = 11 × 2459 mod 3864 = 1` ✔.
 
