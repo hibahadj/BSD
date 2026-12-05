@@ -1,4 +1,4 @@
-# 🔐 CryptoBox
+# CryptoBox
 
 Un petit outil en **Python 3** pour chiffrer, déchiffrer et **casser** des chiffrements, des plus anciens (César) aux plus modernes (RSA, SHA-256).
 
