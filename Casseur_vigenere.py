@@ -10,7 +10,7 @@ un simple César. Et en français, la lettre la plus fréquente est le E.
 
 import unicodedata
 
-import Vigenère
+import Vigenere
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -61,4 +61,4 @@ def casser(texte_chiffre, longueur):
 def casser_et_dechiffrer(texte_chiffre, longueur):
     """Renvoie (clé, texte déchiffré) pour vérifier que le résultat est lisible."""
     cle = casser(texte_chiffre, longueur)
-    return cle, Vigenère.dechiffrer(texte_chiffre, cle)
+    return cle, Vigenere.dechiffrer(texte_chiffre, cle)
