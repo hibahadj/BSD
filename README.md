@@ -12,8 +12,9 @@ Un petit outil en **Python 3** pour chiffrer, déchiffrer et **casser** des chif
 4. [Brique 3, partie A : RSA jouet](#4-brique-3-partie-a--rsa-jouet)
 5. [Brique 3, partie B : empreintes SHA-256](#5-brique-3-partie-b--empreintes-sha-256)
 6. [Résolution du challenge (groupe 20)](#6-résolution-du-challenge-groupe-20)
-7. [Tests](#7-tests)
-8. [Limites et remarques](#8-limites-et-remarques)
+7. [Enquête : l'interro a fuité](#7-enquête--linterro-a-fuité)
+8. [Tests](#8-tests)
+9. [Limites et remarques](#9-limites-et-remarques)
 
 ---
 
@@ -25,8 +26,14 @@ Un petit outil en **Python 3** pour chiffrer, déchiffrer et **casser** des chif
 | `Cesar.py` | 1 | César : chiffrer, déchiffrer, force brute des 25 clés |
 | `Substitution.py` | 1 | Substitution avec une clé de 26 lettres |
 | `Transposition.py` | 1 | Transposition par colonnes avec un mot-clé |
-| `Vigenère.py` | 1 | Vigenère : chiffrer et déchiffrer avec un mot-clé |
-| `Casseur_vigenère.py` | 2 | Casseur de Vigenère par analyse de fréquences |
+| `Vigenere.py` | 1 | Vigenère : chiffrer et déchiffrer avec un mot-clé (code sans accents) |
+| `Casseur_vigenere.py` | 2 | Casseur de Vigenère par analyse de fréquences |
+| `score.py` | Enquête | Score de comparaison trace / empreinte (OpenCV) |
+| `enquete.py` | Enquête | Compare la trace à tous les suspects, écrit `resultats.md`, déchiffre le message |
+| `annoter.py` | Enquête (bonus) | Dessine sur l'empreinte du coupable l'endroit où la trace a été prise |
+| `trace.png`, `suspect/`, `message_vole.txt` | Enquête | Données : trace, empreintes des suspects, message chiffré |
+| `resultats.md`, `empreinte_annotee.png` | Enquête | Résultats générés par `enquete.py` et `annoter.py` |
+| `captures/` | — | Captures d'écran du menu |
 | `RSA.py` | 3 · A | **RSA jouet** codé à la main : clés, chiffrer, déchiffrer, casser |
 | `Hachage.py` | 3 · B | **SHA-256** : texte, fichier, comparaison, force brute d'un mot de passe |
 
@@ -43,10 +50,10 @@ print(RSA.chiffrer_mot("BSD", 3, 55))   # [1, 2, 27]
                  └──────┬───────┘
       ┌────────┬────────┼─────────┬──────────┬──────────┐
       ▼        ▼        ▼         ▼          ▼          ▼
-  Cesar.py  Substi-  Transpo-  Vigenère.py  RSA.py   Hachage.py
+  Cesar.py  Substi-  Transpo-  Vigenere.py  RSA.py   Hachage.py
             tution.py sition.py     │
                                     ▼
-                          Casseur_vigenère.py
+                          Casseur_vigenere.py
 ```
 
 ---
@@ -80,6 +87,26 @@ Le menu principal s'affiche :
 Votre choix :
 ```
 
+Captures d'écran du menu (sorties réelles du programme) :
+
+![Menu principal](captures/01_menu_principal.png)
+
+| César, avec une lettre invalide | Vigenère | RSA : fabriquer des clés |
+|---|---|---|
+| ![César](captures/02_cesar.png) | ![Vigenère](captures/03_vigenere.png) | ![RSA](captures/04_rsa_cles.png) |
+
+Autres sous-menus (mêmes captures, sorties réelles du programme) :
+
+| Substitution | Transposition | Casseur de Vigenère |
+|---|---|---|
+| ![Substitution](captures/05_substitution.png) | ![Transposition](captures/06_transposition.png) | ![Casseur](captures/07_casseur_vigenere.png) |
+
+| RSA : chiffrer `BSD` | SHA-256 : texte | SHA-256 : bonus force brute |
+|---|---|---|
+| ![RSA chiffrer](captures/08_rsa_chiffrer.png) | ![Hachage texte](captures/09_hachage_texte.png) | ![Hachage bonus](captures/10_hachage_bonus.png) |
+
+Dans la capture du casseur, la clé trouvée est `SOLAIL` alors que la vraie clé était `SOLEIL` : la méthode est statistique et se trompe sur une colonne avec un texte court (voir la limite en section 3). Le texte reste presque lisible.
+
 On tape le numéro voulu puis Entrée. Chaque sous-menu pose ensuite ses questions une par une. **`0`** quitte l'outil.
 
 ### Lancer les tests d'un module seul
@@ -95,7 +122,13 @@ python3 Hachage.py    →  Tous les tests SHA-256 passent.
 
 - Messages en **majuscules A-Z**, sans espaces ni accents (le menu convertit automatiquement les minuscules en majuscules).
 - Pour **RSA**, les nombres chiffrés se tapent **séparés par des espaces** : `1 2 27`.
-- Une saisie invalide ne fait pas planter l'outil : un message d'erreur s'affiche et on revient au menu.
+- Une saisie invalide ne fait pas planter l'outil : un message d'erreur clair s'affiche et on revient au menu. Pour une lettre interdite, il dit laquelle est en cause, par exemple :
+
+```
+Erreur : Caractère invalide : ' '. Seules les lettres majuscules A-Z sont acceptées (pas d'espace, de chiffre, d'accent ni de ponctuation).
+```
+
+- Dans le module Vigenère, les accents sont retirés automatiquement (`é` → `E`) et les minuscules sont passées en majuscules ; espaces et ponctuation sont recopiés tels quels.
 
 ---
 
@@ -276,12 +309,12 @@ Vérification à la main : B = 1 → 1³ mod 55 = 1 ; S = 18 → 18³ = 5832, 58
 Résultat : BSD
 ```
 
-**Casser une clé publique** (menu 6 → 4), n = 4031, e = 11 :
+**Casser une clé publique** (menu 6 → 4), n = 4031, e = 11, message `2048 1924 2064` :
 
 ```
 p = 29, q = 139
 phi = 3864, d = 2459
-Message déchiffré : KRJJYFCM
+Message déchiffré : CLE
 ```
 
 ### 4.5 Jeu de tests du sujet
@@ -386,8 +419,10 @@ Fichiers DIFFÉRENTS (modifiés).
 
 ```
 Recherche de AAAA à ZZZZ...
-Mot de passe trouvé : GFTF
+Mot de passe trouvé : CLEF
 ```
+
+(exemple avec l'empreinte de `CLEF`, pas celle du challenge)
 
 La recherche prend au plus quelques secondes, même dans le pire cas (`ZZZZ`).
 
@@ -415,17 +450,141 @@ Les trois questions se résolvent **avec l'outil lui-même**.
 
 | Question | Étapes dans l'outil | Résultat |
 |---|---|---|
-| **Flag RSA** : clé privée `n = 25591`, `d = 10109`, message `1024 7776 21425 3823 3125 13002 15454 13002` | menu **6** → **3** (déchiffrer), saisir les 8 nombres, `n`, `d` |  |
-| **Flag casse RSA** : clé publique `n = 4031`, `e = 11`, message `60 679 2748 2748 3612 622 2048 3584` | menu **6** → **4** (casser), saisir `n`, `e`, les 8 nombres | `p = 29`, `q = 139`, `φ = 3864`, `d = 2459` → |
-| **Bonus** : empreinte `465fbc53…c2c0c6` | menu **7** → **4**, coller l'empreinte |  |
+| **Flag RSA** : clé privée `n = 25591`, `d = 10109`, message `1024 7776 21425 3823 3125 13002 15454 13002` | menu **6** → **3** (déchiffrer), saisir les 8 nombres, `n`, `d` | *(flag masqué, saisi sur la plateforme)* |
+| **Flag casse RSA** : clé publique `n = 4031`, `e = 11`, message `60 679 2748 2748 3612 622 2048 3584` | menu **6** → **4** (casser), saisir `n`, `e`, les 8 nombres | `p = 29`, `q = 139`, `φ = 3864`, `d = 2459` → *(flag masqué)* |
+| **Bonus** : empreinte `465fbc53…c2c0c6` | menu **7** → **4**, coller l'empreinte | *(mot de passe masqué, 4 lettres majuscules)* |
 
-Vérification du bonus : `empreinte_texte("mot de passe")` redonne bien `465fbc5364c3b7cdd48e6531046e93397652205dc537e095dc9d7708bfe2c0c6`.
+Vérification du bonus : le mot trouvé par la force brute, repassé dans `empreinte_texte(...)`, redonne bien l'empreinte `465fbc5364c3b7cdd48e6531046e93397652205dc537e095dc9d7708bfe2c0c6`.
+
+> Les flags ne sont volontairement **pas écrits en clair** dans ce dépôt : pour les retrouver, il suffit de refaire les manipulations indiquées.
 
 Vérification de la casse RSA : 29 × 139 = 4031 ✔, et `e × d mod φ = 11 × 2459 mod 3864 = 1` ✔.
 
 ---
 
-## 7. Tests
+## 7. Enquête : l'interro a fuité
+
+Mission : une trace de doigt est relevée sur une clé USB (`trace.png`). On la compare à toutes les empreintes des suspects (dossier `suspect/`, 49 empreintes rassemblées avec les autres teams). Si un score dépasse **0,60**, la clé écrite sous cette empreinte est la clé de Vigenère du message volé (`message_vole.txt`).
+
+### 7.1 Méthode
+
+- `score.py` : programme de score donné dans l'énoncé (OpenCV). La trace est réduite de moitié, tournée de -60° à +60° par pas de 3°, on en garde le **centre** (le fond gris de la clé fausserait le score), puis `cv2.matchTemplate` (corrélation normalisée) la cherche dans l'empreinte. Le score est le meilleur résultat sur tous les angles.
+- `enquete.py` : calcule le score de chaque suspect, trie, écrit `resultats.md`, et, si le meilleur score dépasse le seuil, déchiffre le message avec la clé du coupable grâce à `Vigenere.dechiffrer`.
+- **Seuil utilisé : 0,60** (celui de l'énoncé).
+
+```
+pip install opencv-python-headless
+python3 enquete.py            # utilise le dossier suspect/
+python3 annoter.py            # bonus : annote l'empreinte du coupable
+```
+
+Capture de `enquete.py` (extrait, code masqué) :
+
+![Enquête](captures/11_enquete.png)
+
+### 7.2 Tableau de tous les scores
+
+<details>
+<summary>Les 49 suspects, du plus au moins ressemblant (cliquer pour dérouler)</summary>
+
+| Rang | Clé (suspect) | Score |
+|---|---|---|
+| 1 | CUMIN | 0.854 |
+| 2 | TILLEUL | 0.425 |
+| 3 | VANILLE | 0.366 |
+| 4 | COTON | 0.357 |
+| 5 | PEUPLIER | 0.332 |
+| 6 | MIMOSA | 0.330 |
+| 7 | ORANGER | 0.323 |
+| 8 | GLYCINE | 0.306 |
+| 9 | POIVRIER | 0.291 |
+| 10 | MYRTILLE | 0.290 |
+| 11 | CYPRES | 0.284 |
+| 12 | OLIVIER | 0.283 |
+| 13 | NOYER | 0.283 |
+| 14 | CANNELLE | 0.281 |
+| 15 | PIMENT | 0.271 |
+| 16 | ERABLE | 0.270 |
+| 17 | HETRE | 0.260 |
+| 18 | SEQUOIA | 0.259 |
+| 19 | AMANDE | 0.251 |
+| 20 | CHENE | 0.243 |
+| 21 | NOISETTE | 0.242 |
+| 22 | TULIPE | 0.232 |
+| 23 | CORIANDRE | 0.232 |
+| 24 | JASMIN | 0.230 |
+| 25 | SAFRAN | 0.224 |
+| 26 | FRAMBOISE | 0.217 |
+| 27 | LILAS | 0.217 |
+| 28 | FIGUIER | 0.216 |
+| 29 | CITRON | 0.213 |
+| 30 | FUSAIN | 0.211 |
+| 31 | ROMARIN | 0.208 |
+| 32 | EBENE | 0.206 |
+| 33 | BOULEAU | 0.206 |
+| 34 | MUSCADE | 0.205 |
+| 35 | PLATANE | 0.205 |
+| 36 | BASILIC | 0.204 |
+| 37 | ANIS | 0.204 |
+| 38 | PIVOINE | 0.201 |
+| 39 | BAMBOU | 0.197 |
+| 40 | LAVANDE | 0.195 |
+| 41 | MELEZE | 0.195 |
+| 42 | CERISIER | 0.194 |
+| 43 | ACACIA | 0.193 |
+| 44 | SAPIN | 0.188 |
+| 45 | GINGEMBRE | 0.186 |
+| 46 | PECHER | 0.179 |
+| 47 | TAMARIN | 0.179 |
+| 48 | MENTHE | 0.171 |
+| 49 | ORCHIDEE | 0.171 |
+
+</details>
+
+Extrait :
+
+| Rang | Clé | Score | Verdict |
+|---|---|---|---|
+| 1 | **CUMIN** (team 51) | **0,854** | au-dessus du seuil 0,60 : **coupable** |
+| 2 | TILLEUL (team 48) | 0,425 | sous le seuil : écarté |
+| 3 | VANILLE | 0,366 | sous le seuil |
+| … | … | … | … |
+| 49 | ORCHIDEE | 0,171 | sous le seuil |
+
+Un seul suspect dépasse 0,60, et l'écart avec le suivant est très grand (0,854 contre 0,425).
+
+### 7.3 Résultat
+
+- Coupable : clé **CUMIN** (empreinte de la team 51), score 0,854.
+- Message déchiffré avec la clé CUMIN :
+
+```
+LES EMPREINTES NE MENTENT PAS, MAIS MOI SI :
+IL N'Y A JAMAIS EU DE FUITE. LE CODE EST
+[code masqué]
+```
+
+Le code (dernier mot de la phrase) a été saisi sur la plateforme ; il n'est pas écrit ici. Le message dit lui-même que l'enquête était un jeu : il n'y a jamais eu de vraie fuite.
+
+### 7.4 Le piège : le faux jumeau
+
+Le piège de ce sujet est le **faux jumeau** : une empreinte qui ressemble beaucoup à la trace à l'œil nu, mais dont le score est nettement plus bas. Ici, le meilleur candidat « à l'œil » est **TILLEUL** (team 48, dans notre carnet) : comme la trace, c'est une empreinte en **tourbillon** (boucles concentriques autour d'un centre), donc on pourrait la prendre pour la bonne. Son score n'est que de **0,425**, très loin de 0,854 et sous le seuil de 0,60 : les lignes ne se superposent pas, ce n'est pas le même doigt.
+
+On ne choisit donc pas « la plus ressemblante à l'œil » mais celle qui **dépasse le seuil**. Le seuil de 0,60 sert aussi à repérer l'autre piège, le **faux doigt** : si le meilleur score avait été sous 0,60, personne n'aurait eu ce doigt et la réponse aurait été `INCONNU`. Ce n'est pas le cas ici.
+
+> Remarque honnête : l'énoncé ne dit pas quelle empreinte est le faux jumeau ; nous avons retenu TILLEUL parce que c'est la deuxième meilleure et qu'elle a la même forme de tourbillon que la trace.
+
+### 7.5 Bonus : empreinte du coupable annotée
+
+`annoter.py` refait le calcul du score en gardant la position et l'angle du meilleur résultat, puis dessine un cadre rouge sur l'empreinte de CUMIN.
+
+![Empreinte CUMIN annotée](empreinte_annotee.png)
+
+La trace a été prise **à droite du centre du tourbillon** (autour de x = 212-362, y = 178-328 sur l'image de 440×632), avec une rotation d'environ **39°** par rapport à l'empreinte complète. Le cadre correspond au centre de la trace (la moitié centrale de l'image), celle qui est comparée.
+
+---
+
+## 8. Tests
 
 | Commande | Vérifie |
 |---|---|
@@ -436,7 +595,7 @@ Chaque test utilise `assert` : si une valeur est fausse, le programme s'arrête 
 
 ---
 
-## 8. Limites et remarques
+## 9. Limites et remarques
 
 - **Alphabet limité** : seules les lettres majuscules A-Z sont gérées par RSA et les chiffrements de la brique 1.
 - **RSA jouet** : réservé à de petites clés (voir 4.6). À ne jamais utiliser pour protéger de vraies données.
