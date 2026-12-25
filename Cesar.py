@@ -7,11 +7,21 @@ Formule : C = (M + k) mod 26
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
+def rang(lettre):
+    """Position de la lettre dans l'alphabet (A=0 ... Z=25), avec un message clair sinon."""
+    if lettre not in ALPHABET:
+        raise ValueError(
+            f"Caractère invalide : {lettre!r}. Seules les lettres majuscules A-Z "
+            "sont acceptées (pas d'espace, de chiffre, d'accent ni de ponctuation)."
+        )
+    return ALPHABET.index(lettre)
+
+
 def chiffrer(message, k):
     """Chiffre `message` avec la clé César `k` (décalage de k lettres)."""
     resultat = ""
     for lettre in message:
-        m = ALPHABET.index(lettre)      # position de la lettre (A=0, ..., Z=25)
+        m = rang(lettre)                # position de la lettre (A=0, ..., Z=25)
         c = (m + k) % 26                # on décale, et on revient au début si besoin
         resultat += ALPHABET[c]
     return resultat
