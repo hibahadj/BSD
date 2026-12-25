@@ -7,8 +7,8 @@ Lancement : python3 Cryptobox.py
 import Cesar
 import Substitution
 import Transposition
-import Vigenère
-import Casseur_vigenère
+import Vigenere
+import Casseur_vigenere
 import RSA
 import Hachage
 
@@ -45,8 +45,8 @@ def menu_cesar():
             print("Résultat :", Cesar.dechiffrer(message, k))
         else:
             Cesar.force_brute(message)
-    except ValueError:
-        print("Erreur : le message doit contenir uniquement des lettres A-Z.")
+    except ValueError as erreur:
+        print("Erreur :", erreur)
 
 
 def menu_substitution():
@@ -102,9 +102,9 @@ def menu_vigenere():
     cle = input("Clé (lettres A-Z) : ").strip().upper()
     try:
         if choix == "1":
-            print("Résultat :", Vigenère.chiffrer(message, cle))
+            print("Résultat :", Vigenere.chiffrer(message, cle))
         else:
-            print("Résultat :", Vigenère.dechiffrer(message, cle))
+            print("Résultat :", Vigenere.dechiffrer(message, cle))
     except ValueError as erreur:
         print("Erreur :", erreur)
 
@@ -115,7 +115,7 @@ def menu_casseur_vigenere():
     texte = input("Texte chiffré : ")
     longueur = lire_entier("Longueur L de la clé : ")
     try:
-        cle, clair = Casseur_vigenère.casser_et_dechiffrer(texte, longueur)
+        cle, clair = Casseur_vigenere.casser_et_dechiffrer(texte, longueur)
     except ValueError as erreur:
         print("Erreur :", erreur)
         return
