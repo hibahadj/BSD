@@ -1,10 +1,11 @@
+import re
 import sys
 from pathlib import Path
 
 import cv2
 
 from score import score
-from Vigenère import dechiffrer  # (texte, cle) -> texte clair
+from Vigenere import dechiffrer  # (texte, cle) -> texte clair
 
 SEUIL = 0.60
 
@@ -22,28 +23,30 @@ def main():
         if empreinte is None:
             print("Ignoré (illisible) :", f.name)
             continue
-        nom, _, cle = f.stem.rpartition("_")
-        resultats.append((score(trace, empreinte), nom, cle, empreinte))
+        cle = f.stem  # le fichier porte le nom de la cle : CUMIN.png
+        resultats.append((score(trace, empreinte), cle, empreinte))
     if not resultats:
         raise SystemExit(f"Aucune empreinte dans {dossier}")
     resultats.sort(key=lambda r: r[0], reverse=True)
 
     lignes = [f"Seuil utilisé : {SEUIL:.2f}", "",
-              "| Rang | Suspect | Clé | Score |", "|---|---|---|---|"]
-    for rang, (s, nom, cle, _) in enumerate(resultats, 1):
-        lignes.append(f"| {rang} | {nom} | {cle} | {s:.3f} |")
+              "| Rang | Clé (suspect) | Score |", "|---|---|---|"]
+    for rang, (s, cle, _) in enumerate(resultats, 1):
+        lignes.append(f"| {rang} | {cle} | {s:.3f} |")
 
-    s, nom, cle, empreinte = resultats[0]
+    s, cle, empreinte = resultats[0]
     if s > SEUIL:
-        message = (ici / "message_volé.txt").read_text(encoding="utf-8")
-        lignes += ["", f"Coupable : {nom} (clé {cle}, score {s:.3f})", "",
+        message = (ici / "message_vole.txt").read_text(encoding="utf-8")
+        lignes += ["", f"Coupable : clé {cle} (score {s:.3f})", "",
                    "Message déchiffré :", "", dechiffrer(message, cle)]
     else:
         lignes += ["", f"Meilleur score : {s:.3f}, sous le seuil. Réponse : INCONNU"]
 
     rapport = "\n".join(lignes) + "\n"
-    (ici / "resultats.md").write_text(rapport, encoding="utf-8")
     print(rapport)
+    # Dans le fichier (publié sur GitHub), on masque le code : pas de flag en clair.
+    masque = re.sub(r"(LE CODE EST\s+)\w+", r"\1[code masqué]", rapport)
+    (ici / "resultats.md").write_text(masque, encoding="utf-8")
 
 
 if __name__ == "__main__":
