@@ -4,6 +4,16 @@
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
+def rang(lettre):
+    """Position de la lettre dans l'alphabet (A=0 ... Z=25), avec un message clair sinon."""
+    if lettre not in ALPHABET:
+        raise ValueError(
+            f"Caractère invalide : {lettre!r}. Seules les lettres majuscules A-Z "
+            "sont acceptées (pas d'espace, de chiffre, d'accent ni de ponctuation)."
+        )
+    return ALPHABET.index(lettre)
+
+
 def verifier_e(e, phi):
     """Vérifie que e est premier avec phi : aucun nombre de 2 à e ne divise
     à la fois e et phi."""
@@ -59,7 +69,7 @@ def chiffrer_mot(mot, e, n):
         raise ValueError("Il faut n > 25.")
     resultat = []
     for lettre in mot:
-        m = ALPHABET.index(lettre)          # A = 0 ... Z = 25
+        m = rang(lettre)                       # A = 0 ... Z = 25
         resultat.append(chiffrer_nombre(m, e, n))
     return resultat
 
