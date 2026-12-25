@@ -22,7 +22,7 @@ Un petit outil en **Python 3** pour chiffrer, déchiffrer et **casser** des chif
 
 | Fichier | Brique | Rôle |
 |---|---|---|
-| `Cryptobox.py` | — | **Menu principal** : c'est le fichier à lancer |
+| `Cryptobox.py` | - | **Menu principal** : c'est le fichier à lancer |
 | `Cesar.py` | 1 | César : chiffrer, déchiffrer, force brute des 25 clés |
 | `Substitution.py` | 1 | Substitution avec une clé de 26 lettres |
 | `Transposition.py` | 1 | Transposition par colonnes avec un mot-clé |
@@ -33,7 +33,7 @@ Un petit outil en **Python 3** pour chiffrer, déchiffrer et **casser** des chif
 | `annoter.py` | Enquête (bonus) | Dessine sur l'empreinte du coupable l'endroit où la trace a été prise |
 | `trace.png`, `suspect/`, `message_vole.txt` | Enquête | Données : trace, empreintes des suspects, message chiffré |
 | `resultats.md`, `empreinte_annotee.png` | Enquête | Résultats générés par `enquete.py` et `annoter.py` |
-| `captures/` | — | Captures d'écran du menu |
+| `captures/` | - | Captures d'écran du menu |
 | `RSA.py` | 3 · A | **RSA jouet** codé à la main : clés, chiffrer, déchiffrer, casser |
 | `Hachage.py` | 3 · B | **SHA-256** : texte, fichier, comparaison, force brute d'un mot de passe |
 
@@ -193,7 +193,7 @@ La sécurité repose sur une **fonction à sens unique** : multiplier deux nombr
 | `factoriser(n)` | `n` → `(p, q)` | essaie les diviseurs 2, 3, 4… |
 | `casser(n, e, nombres)` | clé publique + message → tout | factorise, calcule φ et d, déchiffre |
 
-#### a) Fabriquer les clés — `fabriquer_cles`
+#### a) Fabriquer les clés - `fabriquer_cles`
 
 ```python
 n   = p * q
@@ -223,7 +223,7 @@ for d in range(1, phi):
 
 Exemple (e = 3, φ = 40) : on essaie d = 1 → 3, d = 2 → 6 … d = 27 → 81 mod 40 = **1** ✔. Donc `d = 27`.
 
-#### b) La puissance modulo — `puissance_mod`
+#### b) La puissance modulo - `puissance_mod`
 
 C'est la fonction demandée par le sujet à la place de `pow(m, e, n)` :
 
@@ -269,7 +269,7 @@ Pour un mot, `chiffrer_mot` convertit chaque lettre en nombre avec `ALPHABET.ind
 
 Déchiffrer annule donc exactement l'effet de chiffrer.
 
-#### d) Casser RSA — `factoriser` puis `casser`
+#### d) Casser RSA - `factoriser` puis `casser`
 
 On ne connaît que la clé publique `(n, e)`. Si `n` est petit, on retrouve `p` et `q` en testant les diviseurs :
 
